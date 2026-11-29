@@ -45,5 +45,24 @@ for srate = [300 1024 2048 30000]
                     key{1}, n, n, n, srate);
             end
         end
+
+        % A range after the end of the data removes nothing, as before
+        OUT = pop_select(EEG, 'nopoint', [n+1 n+1]);
+        if ~isequal(OUT.data, 0:n-1)
+            error('EEGLAB:unittesting', ...
+                'Error in pop_select(): nopoint [%d %d] changed %d samples at %d Hz', n+1, n+1, n, srate);
+        end
+
+        % An event on the first removed sample is removed with it (it was kept
+        % at 1024 Hz, where the region started 1e-7 sample after the event)
+        EEG2 = EEG;
+        EEG2.event = struct('type', 'a', 'latency', 2);
+        EEG2 = eeg_checkset(EEG2, 'eventconsistency');
+        OUT = pop_select(EEG2, 'nopoint', [2 4]);
+        if ~isequal(OUT.data, [0 4:n-1]) || numel(OUT.event) ~= 1 || ...
+                OUT.event(1).latency ~= 1.5 || OUT.event(1).duration ~= 3
+            error('EEGLAB:unittesting', ...
+                'Error in pop_select(): event on the first removed sample kept at %d Hz', srate);
+        end
     end
 end
