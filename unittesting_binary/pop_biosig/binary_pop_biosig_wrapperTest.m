@@ -7,4 +7,7 @@ test_pop_biosig
 
 function test_test_pop_biosig_timerange(~)
 test_pop_biosig_timerange
+
+function test_test_pop_biosig_lastchannel(~)
+test_pop_biosig_lastchannel
 close
