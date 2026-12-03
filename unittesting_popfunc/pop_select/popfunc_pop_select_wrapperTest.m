@@ -7,3 +7,6 @@ test_pop_select
 
 function test_pass_lastsample(~)
 pass_lastsample
+
+function test_pass_point2lat(~)
+pass_point2lat
