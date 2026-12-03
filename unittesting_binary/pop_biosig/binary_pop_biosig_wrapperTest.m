@@ -11,3 +11,6 @@ test_pop_biosig_timerange
 function test_test_pop_biosig_lastchannel(~)
 test_pop_biosig_lastchannel
 close
+
+function test_pass_edfplus_annotations(~)
+pass_edfplus_annotations
