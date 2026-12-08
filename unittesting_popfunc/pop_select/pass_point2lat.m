@@ -165,3 +165,36 @@ for args_ep = {{'notime', [1.5 2]}, {'nopoint', [101 110]}}
         error('EEGLAB:unittesting', 'Error in pop_select(): epoched %s past end did not raise Wrong notime range', args_ep{1}{1});
     end
 end
+
+% Warning emitted for a removal range after the end, none at the last sample
+if exist('OCTAVE_VERSION', 'builtin')
+    % eeg_checkset calls "warning backtrace off", which overwrites lastwarn in Octave
+    txt = evalc('pop_select(EEG1000, ''nopoint'', [1001 1001]);');
+    if isempty(strfind(txt, 'after the end of the data'))
+        error('EEGLAB:unittesting', 'Error in pop_select(): expected warning for nopoint [1001 1001]');
+    end
+    txt = evalc('pop_select(EEG1050, ''notime'', [10.5 10.6]);');
+    if isempty(strfind(txt, 'after the end of the data'))
+        error('EEGLAB:unittesting', 'Error in pop_select(): expected warning for notime [10.5 10.6]');
+    end
+    txt = evalc('pop_select(EEG1050, ''nopoint'', [1050 1050]);');
+    if ~isempty(strfind(txt, 'after the end of the data'))
+        error('EEGLAB:unittesting', 'Error in pop_select(): unexpected warning for nopoint [1050 1050]');
+    end
+else
+    lastwarn('');
+    pop_select(EEG1000, 'nopoint', [1001 1001]);
+    if isempty(strfind(lastwarn, 'after the end of the data'))
+        error('EEGLAB:unittesting', 'Error in pop_select(): expected warning for nopoint [1001 1001]');
+    end
+    lastwarn('');
+    pop_select(EEG1050, 'notime', [10.5 10.6]);
+    if isempty(strfind(lastwarn, 'after the end of the data'))
+        error('EEGLAB:unittesting', 'Error in pop_select(): expected warning for notime [10.5 10.6]');
+    end
+    lastwarn('');
+    pop_select(EEG1050, 'nopoint', [1050 1050]);
+    if ~isempty(lastwarn)
+        error('EEGLAB:unittesting', 'Error in pop_select(): unexpected warning for nopoint [1050 1050]: %s', lastwarn);
+    end
+end
