@@ -135,9 +135,22 @@ OUT = pop_select(EEG1050, 'nopoint', [1040 1060]);
 if ~isequal(OUT.data, 0:1038)
     error('EEGLAB:unittesting', 'Error in pop_select(): nopoint [1040 1060] failed');
 end
+OUT = pop_select(EEG1050, 'nopoint', [1040 1200; 1 10]);
+if ~isequal(OUT.data, 10:1038)
+    error('EEGLAB:unittesting', 'Error in pop_select(): nopoint [1040 1200; 1 10] failed');
+end
 OUT = pop_select(EEG1050, 'nopoint', [1050 1050]);
 if ~isequal(OUT.data, 0:1048)
     error('EEGLAB:unittesting', 'Error in pop_select(): nopoint [1050 1050] failed');
+end
+
+EEG2500 = eeg_emptyset;
+EEG2500.data  = 0:2499;
+EEG2500.srate = 100;
+EEG2500 = eeg_checkset(EEG2500);
+OUT = pop_select(EEG2500, 'notime', [2499*(1/100) 2499*(1/100)]);
+if ~isequal(OUT.data, 0:2498)
+    error('EEGLAB:unittesting', 'Error in pop_select(): notime [2499*(1/100) 2499*(1/100)] failed');
 end
 
 did_err = false;
@@ -181,6 +194,10 @@ if exist('OCTAVE_VERSION', 'builtin')
     if ~isempty(strfind(txt, 'after the end of the data'))
         error('EEGLAB:unittesting', 'Error in pop_select(): unexpected warning for nopoint [1050 1050]');
     end
+    txt = evalc('OUT = pop_select(EEG2500, ''notime'', [2499*(1/100) 2499*(1/100)]);');
+    if ~isequal(OUT.data, 0:2498) || ~isempty(strfind(txt, 'after the end of the data'))
+        error('EEGLAB:unittesting', 'Error in pop_select(): unexpected warning for notime [2499*(1/100) 2499*(1/100)]');
+    end
 else
     lastwarn('');
     pop_select(EEG1000, 'nopoint', [1001 1001]);
@@ -196,5 +213,10 @@ else
     pop_select(EEG1050, 'nopoint', [1050 1050]);
     if ~isempty(lastwarn)
         error('EEGLAB:unittesting', 'Error in pop_select(): unexpected warning for nopoint [1050 1050]: %s', lastwarn);
+    end
+    lastwarn('');
+    OUT = pop_select(EEG2500, 'notime', [2499*(1/100) 2499*(1/100)]);
+    if ~isequal(OUT.data, 0:2498) || ~isempty(lastwarn)
+        error('EEGLAB:unittesting', 'Error in pop_select(): unexpected warning for notime [2499*(1/100) 2499*(1/100)]: %s', lastwarn);
     end
 end
